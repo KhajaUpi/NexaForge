@@ -1,9 +1,27 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == "PASTE_YOUR_UID";
+    }
+    function isMe(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
     match /apps/{id} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.uid == "PASTE_YOUR_UID";
+      allow write: if isAdmin();
+    }
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /subscribers/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow delete: if isMe(uid) || isAdmin();
+      allow create, update: if isMe(uid)
+        && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly(['email'])
+        && request.resource.data.email == request.auth.token.email;
     }
   }
 }

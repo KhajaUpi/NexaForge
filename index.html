@@ -72,13 +72,22 @@ dialog button,.modes button{font:inherit;color:inherit;background:none;border:1p
 #open{display:inline-block;margin:0 0 16px}#open[hidden]{display:none}
 #login input{display:block;width:100%;margin:10px 0;font:inherit;color:var(--ink);background:#050816;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 footer{position:relative;z-index:1;text-align:center;padding:32px 5vw;color:var(--dim)}footer button{font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;margin-left:12px}
+.acct{position:relative;display:block}.ava{width:38px;height:38px;border-radius:50%;object-fit:cover;display:block}
+#who{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:30px;padding:6px 14px;cursor:pointer}#who.pic{padding:2px}
+.menu{position:absolute;right:0;top:52px;width:240px;padding:16px;border-radius:16px;background:#0b1029;border:1px solid #9a6bff66;display:grid;gap:10px;overflow-wrap:anywhere}.menu[hidden]{display:none}
+.menu button,.chips button,#cf button,#nf button{font:inherit;color:inherit;background:#4c7dff22;border:1px solid var(--line);border-radius:30px;padding:8px 16px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.chips [aria-pressed=true]{border-color:var(--cyan);background:#4c7dff55}
+.card[hidden]{display:none}
+#cf,#nf{display:grid;gap:10px;max-width:520px;margin-top:40px}#cf input,#nf input,#nf textarea{font:inherit;color:var(--ink);background:#0b1029;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#cats button{margin:0 8px 8px 0}
+@media(max-width:560px){nav div a[href="#ecosystem"],nav div a[href="#experience"]{display:none}}
 </style>
 </head>
 <body>
 <div class="amb" aria-hidden="true"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="bar"></div>
-<nav><a class="logo" href="#home">VEXA</a><div><a href="#creations">Creations</a><a href="#ecosystem">Ecosystem</a><a href="#experience">Visuals</a><a href="#studio" data-own hidden>Studio</a></div></nav>
+<nav><a class="logo" href="#home">VEXA</a><div><a href="#creations">Creations</a><a href="#ecosystem">Ecosystem</a><a href="#experience">Visuals</a><a href="#studio" data-own hidden>Studio</a></div><span class="acct"><button id="who" type="button">Sign in</button><span class="menu" id="menu" hidden><b id="uname"></b><span id="umail"></span><label><input type="checkbox" id="sub"> Email me updates</label><button type="button" id="out">Sign out</button></span></span></nav>
 <main>
 <section class="hero" id="home">
  <div><h1><span>BUILDING</span><span>WHAT’S NEXT.</span></h1>
@@ -89,11 +98,12 @@ footer{position:relative;z-index:1;text-align:center;padding:32px 5vw;color:var(
 </section>
 <section id="creations">
  <h2 class="rv">Creations</h2>
+ <div class="chips" role="group" aria-label="Filter by category"></div>
  <div class="cards">
-  <button class="card rv" data-url="https://github.com/KhajaUpi/vexa-recorder" data-d="A Windows screen recorder written in C# on .NET 8, using FFmpeg and NAudio, with Zoom auto-recording.">
+  <button class="card rv" data-cat="Software" data-url="https://github.com/KhajaUpi/vexa-recorder" data-d="A Windows screen recorder written in C# on .NET 8, using FFmpeg and NAudio, with Zoom auto-recording.">
    <span class="shot"><svg viewBox="0 0 100 70" fill="none" stroke="#4fe3ff"><rect x="8" y="8" width="84" height="54" rx="8"/><circle cx="50" cy="35" r="14"/><circle cx="50" cy="35" r="6" fill="#9a6bff"/></svg></span>
    <span class="body"><b>Vexa Recorder</b><span>Screen recording for Windows.</span><i class="tag">Software</i></span></button>
-  <button class="card rv" data-url="https://github.com/KhajaUpi/vexa-automation" data-d="A Windows app that schedules Zoom classes and drives Vexa Recorder to capture them.">
+  <button class="card rv" data-cat="Software" data-url="https://github.com/KhajaUpi/vexa-automation" data-d="A Windows app that schedules Zoom classes and drives Vexa Recorder to capture them.">
    <span class="shot"><svg viewBox="0 0 100 70" fill="none" stroke="#9a6bff"><circle cx="50" cy="35" r="27"/><path d="M50 18v17l13 8" stroke="#4fe3ff" stroke-width="2"/></svg></span>
    <span class="body"><b>Vexa Automation</b><span>Scheduled class recording.</span><i class="tag">Software</i></span></button>
  </div>
@@ -115,20 +125,24 @@ footer{position:relative;z-index:1;text-align:center;padding:32px 5vw;color:var(
  <form id="f">
   <label>App name<input name="name" required maxlength="50"></label>
   <label>One-line summary<input name="line" required maxlength="90"></label>
-  <label>Category<select name="cat"><option>Software</option><option>Game</option><option>Experiment</option></select></label>
+  <label>Category<select name="cat"></select></label>
   <label>Icon (one emoji)<input name="icon" maxlength="8" placeholder="🚀"></label>
   <label>Details<textarea name="d" rows="3" maxlength="600"></textarea></label>
   <label>Download or website link<input name="url" type="url" pattern="https://.*" placeholder="Paste your GitHub repository link"></label>
   <div class="btns"><button id="save">Add app</button><button type="reset">Clear</button></div>
  </form>
  <div id="list"></div>
+ <form id="cf"><h3>Categories</h3><input id="cname" maxlength="30" placeholder="New category name" required><button>Add category</button><span id="cats"></span></form>
+ <form id="nf"><h3>Email your subscribers</h3><input id="subj" maxlength="120" placeholder="Subject" required><textarea id="body" rows="4" maxlength="3000" placeholder="What’s new?" required></textarea><button id="send">Send update</button><span id="sent" role="status"></span></form>
 </section>
 </main>
-<footer><span id="ver"></span><button id="auth" type="button">Admin sign in</button></footer>
+<footer><span id="ver"></span></footer>
 
 <dialog><h3></h3><p></p><a id="open" target="_blank" rel="noopener" hidden>Open app</a><form method="dialog"><button>Close</button></form></dialog>
-<dialog id="login"><h3>Admin sign in</h3>
- <form id="lf"><input name="email" type="email" placeholder="Email" autocomplete="username" required><input name="pass" type="password" placeholder="Password" autocomplete="current-password" required><p id="err" role="alert"></p><button>Sign in</button> <button type="button" id="cancel">Cancel</button></form>
+<dialog id="login"><h3>Sign in</h3><p>Sign in to get VEXA updates by email.</p><button type="button" id="google">Continue with Google</button>
+ <details><summary>Admin password sign in</summary>
+ <form id="lf"><input name="email" type="email" placeholder="Email" autocomplete="username" required><input name="pass" type="password" placeholder="Password" autocomplete="current-password" required><p id="err" role="alert"></p><button>Sign in</button> </form></details>
+ <button type="button" id="cancel">Cancel</button>
 </dialog>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -263,14 +277,49 @@ const form=$('#f'),msg=$('#msg'),save=$('#save');let editing=null;
 const el=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;return n};
 save.disabled=true;
 form.onreset=()=>{editing=null;save.textContent='Add app'};
+const BASE=['Software','Game','AI Model','Experiment'];let custom=[],pick='All';
+const chips=$('.chips'),sel=form.elements.cat;
+function filter(){
+ const names=['All',...new Set([...BASE,...custom.map(x=>x.name),...$$('.card').map(x=>x.dataset.cat)])];
+ chips.textContent='';
+ for(const n of names){const b=el('button',n);b.type='button';b.setAttribute('aria-pressed',n===pick);b.onclick=()=>{pick=n;filter()};chips.append(b)}
+ let shown=0;$$('.card').forEach(x=>{x.hidden=pick!=='All'&&x.dataset.cat!==pick;if(!x.hidden){shown++;x.classList.add('in')}});
+ $('.empty').hidden=shown>0;$('.empty').textContent='Nothing in this category yet.';
+ const old=sel.value;sel.textContent='';names.slice(1).forEach(n=>sel.append(el('option',n)));if(names.includes(old))sel.value=old;
+}
+filter();
 if(window.SITE_VERSION)$('#ver').textContent='Updated '+window.SITE_VERSION;
-const cfg=window.FIREBASE_CONFIG,login=$('#login'),authBtn=$('#auth');
-if(!window.firebase||!cfg||cfg.apiKey.startsWith('PASTE')){authBtn.onclick=()=>alert('Firebase is not set up yet.')}
+const cfg=window.FIREBASE_CONFIG,login=$('#login'),who=$('#who'),menu=$('#menu'),sub=$('#sub');
+if(!window.firebase||!cfg||cfg.apiKey.startsWith('PASTE')){who.onclick=()=>alert('Firebase is not set up yet.')}
 else{
  firebase.initializeApp(cfg);
  const auth=firebase.auth(),apps=firebase.firestore().collection('apps');
  const fail=()=>msg.textContent='That didn’t work. Check your Firestore rules and connection.';
- authBtn.onclick=()=>auth.currentUser?auth.signOut():login.showModal();
+ who.onclick=()=>{if(auth.currentUser)menu.hidden=!menu.hidden;else login.showModal()};
+ addEventListener('pointerdown',e=>{if(!e.target.closest('.acct'))menu.hidden=true});
+ $('#out').onclick=()=>{menu.hidden=true;auth.signOut()};
+ $('#google').onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());login.close()}catch(x){$('#err').textContent='Google sign in didn’t finish. Please try again.';$('#lf').closest('details').open=true}};
+ const db=firebase.firestore(),subs=db.collection('subscribers'),cats=db.collection('categories');
+ sub.onchange=async()=>{const u=auth.currentUser,want=sub.checked;sub.disabled=true;
+  try{await(want?subs.doc(u.uid).set({email:u.email}):subs.doc(u.uid).delete())}catch(x){sub.checked=!want;alert('Couldn’t save that. Please sign in with Google and try again.')}
+  sub.disabled=false};
+ cats.onSnapshot(q=>{custom=q.docs.map(d=>({id:d.id,name:d.data().name}));filter();
+  const box=$('#cats');box.textContent='';
+  for(const x of custom){const b=el('button','Remove '+x.name);b.type='button';b.onclick=()=>cats.doc(x.id).delete().catch(fail);box.append(b)}
+ },()=>{});
+ $('#cf').onsubmit=async e=>{e.preventDefault();const n=$('#cname').value.trim();
+  if(!n||[...chips.children].some(b=>b.textContent.toLowerCase()===n.toLowerCase()))return;
+  try{await cats.add({name:n});e.target.reset()}catch(x){fail()}};
+ let armed=false;
+ $('#nf').oninput=()=>{armed=false;$('#send').textContent='Send update'};
+ $('#nf').onsubmit=async e=>{e.preventDefault();const out=$('#sent'),btn=$('#send');
+  if(!window.MAIL_URL){out.textContent='Add MAIL_URL to firebase-config.js first.';return}
+  if(!armed){armed=true;btn.textContent='Confirm: email all subscribers';return}
+  armed=false;btn.disabled=true;btn.textContent='Sending…';
+  try{const r=await(await fetch(window.MAIL_URL,{method:'POST',body:JSON.stringify({idToken:await auth.currentUser.getIdToken(),subject:$('#subj').value,message:$('#body').value})})).json();
+   out.textContent=r.error||'Sent to '+r.sent+' of '+r.total+' subscribers.';if(!r.error)e.target.reset()}
+  catch(x){out.textContent='Couldn’t confirm sending. Check your Gmail Sent folder before retrying.'}
+  btn.disabled=false;btn.textContent='Send update'};
  $('#cancel').onclick=()=>login.close();
  $('#lf').onsubmit=async e=>{
   e.preventDefault();const f=e.target;$('#err').textContent='';
@@ -280,7 +329,14 @@ else{
  auth.onAuthStateChanged(u=>{
   const admin=!!u&&u.uid===window.ADMIN_UID;
   $$('[data-own]').forEach(n=>n.hidden=!admin);
-  authBtn.textContent=u?'Sign out':'Admin sign in';
+  menu.hidden=true;who.textContent='';who.classList.toggle('pic',!!u);
+  if(!u)who.textContent='Sign in';
+  else{
+   const letter=(u.displayName||u.email||'?')[0].toUpperCase();
+   if(u.photoURL){const i=el('img','','ava');i.alt='Your account';i.referrerPolicy='no-referrer';i.src=u.photoURL;who.append(i)}else who.textContent=letter;
+   $('#uname').textContent=u.displayName||'Signed in';$('#umail').textContent=u.email;
+   sub.checked=false;subs.doc(u.uid).get().then(d=>sub.checked=d.exists).catch(()=>{});
+  }
   if(!admin)form.reset();
  });
  form.onsubmit=async e=>{
@@ -297,7 +353,7 @@ else{
   $$('.card.added').forEach(n=>n.remove());$('#list').textContent='';
   for(const v of all){
    const card=el('button','','card added'),shot=el('span','','shot'),body=el('span','','body');
-   card.dataset.d=v.d||v.line;card.dataset.url=v.url||'';
+   card.dataset.d=v.d||v.line;card.dataset.cat=v.cat;card.dataset.url=v.url||'';
    shot.append(el('i',v.icon||'✦'));body.append(el('b',v.name),el('span',v.line),el('i',v.cat,'tag'));
    card.append(shot,body);$('.cards').append(card);wire(card);
    const row=el('div'),edit=el('button','Edit'),del=el('button','Delete');
@@ -305,7 +361,7 @@ else{
    del.onclick=async()=>{if(del.textContent==='Delete'){del.textContent='Confirm delete';return}try{await apps.doc(v.id).delete();if(editing&&editing.id===v.id)form.reset()}catch(x){fail()}};
    row.append(el('span',v.name),edit,del);$('#list').append(row);
   }
-  $('.empty').hidden=all.some(v=>v.cat!=='Software');
+  filter();
  },fail);
 }
 if(fine)$$('.btn').forEach(b=>{b.onpointermove=e=>{if(still.matches)return;const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.15}px,${(e.clientY-r.top-r.height/2)*.25}px)`};b.onpointerleave=()=>b.style.transform=''});
